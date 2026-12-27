@@ -28,7 +28,7 @@ flowchart TD
         NORM["Contact & URL Normalizer (normalize.ts)"]
         SCORER["Opportunity Scorer (scoring.ts)"]
         LLM["Gemini JSON Client (llm.ts)"]
-        PRISMA["Prisma Client (prisma.ts)"]
+        PRISMA[("Prisma Client (prisma.ts)")]
     end
 
     FORM --> SCAN
@@ -44,6 +44,22 @@ flowchart TD
     FORM --> SET
     SESS --> PRISMA
     LOGS --> PRISMA
+
+    classDef ui fill:#1e3a5f,stroke:#60a5fa,color:#f8fafc,stroke-width:2px
+    classDef api fill:#14453d,stroke:#34d399,color:#f8fafc,stroke-width:2px
+    classDef crawl fill:#5c340a,stroke:#fbbf24,color:#f8fafc,stroke-width:2px
+    classDef ai fill:#3b1f5e,stroke:#c084fc,color:#f8fafc,stroke-width:2px
+    classDef store fill:#1e293b,stroke:#94a3b8,color:#f8fafc,stroke-width:2px
+
+    class FORM,FEED,PLAYER,TABLE ui
+    class SCAN,SESS,LOGS,EXP,VID,SET,GEO,SCORER api
+    class SCRAPER,NORM crawl
+    class LLM ai
+    class PRISMA store
+
+    style Client fill:none,stroke:#60a5fa,stroke-width:2px,stroke-dasharray:5 5
+    style API fill:none,stroke:#34d399,stroke-width:2px,stroke-dasharray:5 5
+    style Core fill:none,stroke:#fbbf24,stroke-width:2px,stroke-dasharray:5 5
 ```
 
 ## Data Model (Prisma / SQLite)

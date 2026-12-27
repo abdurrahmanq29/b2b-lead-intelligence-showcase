@@ -12,32 +12,41 @@ sequenceDiagram
     participant G as Gemini 1.5 Flash
     participant DB as SQLite (Prisma)
 
-    U->>API: POST { queryType, location, limit, incremental }
-    API->>DB: Create or reopen SearchSession (SCANNING)
-    API-->>U: SSE: 2KB flush padding + session_established + OP_START
-    API->>P: searchGoogleMaps(query, limit, excludeList)
-    P-->>API: RawBusinessData[] (name, address, phone, website/social)
-
-    loop For each discovered business
-        API->>P: analyzeWebsite(url) + probe /contact pages
-        P-->>API: Contacts, socials, WebM video + JPEG poster
-        API-->>U: SSE: progress + VIDEO_URL event
-        opt Instagram or Facebook URL found
-            API->>P: analyzeInstagram / analyzeFacebook
-            P-->>API: Accessibility status, followers, last post date
-        end
-        API->>API: calculateScoreAndReason (0-100 rubric)
-        opt Email or WhatsApp available
-            API->>G: generateAIEnhancements(lead context)
-            G-->>API: { strategicFocus, outreachDraft }
-        end
-        API->>DB: Upsert Business + Insights + connect SearchSession
+    rect rgba(59, 130, 246, 0.12)
+        Note over U,P: Phase 1 — Session Init, SSE Flush & Google Maps Discovery
+        U->>API: POST { queryType, location, limit, incremental }
+        API->>DB: Create or reopen SearchSession (SCANNING)
+        API-->>U: SSE: 2KB flush padding + session_established + OP_START
+        API->>P: searchGoogleMaps(query, limit, excludeList)
+        P-->>API: RawBusinessData[] (name, address, phone, website/social)
     end
 
-    API->>DB: Mark SearchSession COMPLETED
-    API-->>U: SSE: complete
-    U->>API: GET /api/export/[sessionId]
-    API-->>U: leads_<query>_<timestamp>.xlsx
+    rect rgba(168, 85, 247, 0.12)
+        Note over API,DB: Phase 2 — Crawl, 0-100 Score & Conditional Gemini Drafting
+        loop For each discovered business
+            API->>P: analyzeWebsite(url) + probe /contact pages
+            P-->>API: Contacts, socials, WebM video + JPEG poster
+            API-->>U: SSE: progress + VIDEO_URL event
+            opt Instagram or Facebook URL found
+                API->>P: analyzeInstagram / analyzeFacebook
+                P-->>API: Accessibility status, followers, last post date
+            end
+            API->>API: calculateScoreAndReason (0-100 rubric)
+            opt Email or WhatsApp available
+                API->>G: generateAIEnhancements(lead context)
+                G-->>API: { strategicFocus, outreachDraft }
+            end
+            API->>DB: Upsert Business + Insights + connect SearchSession
+        end
+    end
+
+    rect rgba(16, 185, 129, 0.12)
+        Note over U,DB: Phase 3 — Completion & SheetJS .xlsx Export
+        API->>DB: Mark SearchSession COMPLETED
+        API-->>U: SSE: complete
+        U->>API: GET /api/export/[sessionId]
+        API-->>U: leads_<query>_<timestamp>.xlsx
+    end
 ```
 
 ## Step-by-Step Breakdown

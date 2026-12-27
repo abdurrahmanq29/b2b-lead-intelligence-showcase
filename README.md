@@ -26,20 +26,18 @@ Captured from the local SQLite database (`prisma/dev.db`) across prototype test 
 
 ## High-Level Architecture
 
-![B2B Lead Intelligence — Scraping, 0-100 Scoring & Outreach](assets/01_lead_pipeline_scoring.png)
-
 ```mermaid
 flowchart LR
-    UI["Next.js 16 Dashboard\n(React 19 + SSE Client)"]
-    SCAN["POST /api/scan\n(SSE Stream + Orchestrator)"]
-    GM["Playwright\nGoogle Maps Discovery"]
-    WEB["Playwright + Cheerio\nWebsite & /contact Crawler"]
-    SOC["Playwright\nInstagram & Facebook Audit"]
-    SCORE["Deterministic Scorer\n(0-100 Rubric)"]
-    LLM["Gemini 1.5 Flash\nJSON Outreach Generator"]
-    DB[("SQLite + Prisma\n(Business, Session, Logs)")]
-    VID["GET /api/videos/[filename]\n(HTTP 206 WebM Stream)"]
-    XLS["GET /api/export/[sessionId]\n(SheetJS .xlsx Export)"]
+    UI["Next.js 16 Dashboard<br/>(React 19 + SSE Client)"]
+    SCAN["POST /api/scan<br/>(SSE Stream + Orchestrator)"]
+    GM["Playwright<br/>Google Maps Discovery"]
+    WEB["Playwright + Cheerio<br/>Website & /contact Crawler"]
+    SOC["Playwright<br/>Instagram & Facebook Audit"]
+    SCORE["Deterministic Scorer<br/>(0-100 Rubric)"]
+    LLM["Gemini 1.5 Flash<br/>JSON Outreach Generator"]
+    DB[("SQLite + Prisma<br/>(Business, Session, Logs)")]
+    VID["GET /api/videos/[filename]<br/>(HTTP 206 WebM Stream)"]
+    XLS["GET /api/export/[sessionId]<br/>(SheetJS .xlsx Export)"]
 
     UI -->|"Start / Incremental / Refresh"| SCAN
     SCAN --> GM --> WEB --> SOC --> SCORE --> LLM
@@ -47,6 +45,18 @@ flowchart LR
     LLM --> DB
     WEB -.->|"Recorded WebM + Poster"| VID --> UI
     DB --> XLS --> UI
+
+    classDef ui fill:#1e3a5f,stroke:#60a5fa,color:#f8fafc,stroke-width:2px
+    classDef crawl fill:#5c340a,stroke:#fbbf24,color:#f8fafc,stroke-width:2px
+    classDef core fill:#14453d,stroke:#34d399,color:#f8fafc,stroke-width:2px
+    classDef ai fill:#3b1f5e,stroke:#c084fc,color:#f8fafc,stroke-width:2px
+    classDef store fill:#1e293b,stroke:#94a3b8,color:#f8fafc,stroke-width:2px
+
+    class UI,SCAN,VID,XLS ui
+    class GM,WEB,SOC crawl
+    class SCORE core
+    class LLM ai
+    class DB store
 ```
 
 ## Key Capabilities
