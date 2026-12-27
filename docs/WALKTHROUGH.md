@@ -74,6 +74,48 @@ All extracted signals are merged (with phone/WhatsApp deduplication) and scored 
 ### 6. Persistence & Excel Export
 Each lead is upserted into SQLite keyed on `(name, address)` and linked to the active `SearchSession`. At any point after the scan, clicking export calls `GET /api/export/[sessionId]`, which queries the session's leads ordered by `score DESC`, formats 16 columns (company, score, tier label, strategic focus, contact channels, social metrics, and AI outreach draft), applies readable column widths, and downloads `leads_<query>_<timestamp>.xlsx`.
 
+## Sanitized Output Proof Blocks
+
+### 1. Deterministic `0–100` Opportunity Score Object (`scoring.ts`)
+```json
+{
+  "business": "Al Noor Dental Care (Sanitized)",
+  "score": 80,
+  "tier": "High Opportunity",
+  "dimensions": {
+    "digital_weakness": 40,
+    "social_inactivity_gt_30d": 10,
+    "channel_presence_gap": 10,
+    "data_sparsity": 20
+  },
+  "insights": [
+    "No Website",
+    "Missing Facebook",
+    "Instagram Inactive >30 Days"
+  ],
+  "reason": "No Website • Missing Facebook"
+}
+```
+
+### 2. Gemini 1.5 Flash Outreach Response (`llm.ts`)
+Invoked only when `email` or `whatsapp` is present (10-second `AbortController` timeout + deterministic fallback):
+```json
+{
+  "strategicFocus": "Website + Booking Funnel",
+  "outreachDraft": "Hi team — noticed your clinic has strong Google Maps visibility but no dedicated website or online booking link, and Instagram has been quiet for over a month. Happy to share a 2-minute breakdown of a lightweight booking page that captures Maps traffic directly."
+}
+```
+
+### 3. SheetJS `.xlsx` 16-Column Export Specification (`/api/export/[sessionId]`)
+Sorted by `score DESC` into `leads_<query>_<timestamp>.xlsx`:
+
+| Cols | Fields Included |
+| :--- | :--- |
+| `1–4` | `Business Name`, `Category`, `Address`, `Maps Phone` |
+| `5–8` | `Opportunity Score (0–100)`, `Tier Label`, `Strategic Focus`, `Top Insights` |
+| `9–12` | `Website URL`, `Extracted Email`, `WhatsApp Number`, `Contact Source` |
+| `13–16` | `Instagram URL & Followers`, `Instagram Last Post`, `Facebook URL & Followers`, `AI Outreach Draft` |
+
 ## Verification Notes
 
 - Verified against the local SQLite prototype database: **131** businesses across **10** sessions, **40** extracted emails, **16** WhatsApp contacts, **28** AI outreach drafts, and **870** persisted log events.

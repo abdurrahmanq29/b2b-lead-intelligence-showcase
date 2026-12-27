@@ -26,6 +26,8 @@ Captured from the local SQLite database (`prisma/dev.db`) across prototype test 
 
 ## High-Level Architecture
 
+![B2B Lead Intelligence — Scraping, 0-100 Scoring & Outreach](assets/01_lead_pipeline_scoring.png)
+
 ```mermaid
 flowchart LR
     UI["Next.js 16 Dashboard\n(React 19 + SSE Client)"]
